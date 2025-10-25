@@ -1,0 +1,8 @@
+
+
+QWidget {
+    background: blue;
+    padding: 1px;
+    border: 2px solid black;
+    margin: 0px;
+}

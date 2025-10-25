@@ -1,0 +1,6 @@
+.idea
+*.cfg
+database/logs/
+databases/
+logs/
+database/
