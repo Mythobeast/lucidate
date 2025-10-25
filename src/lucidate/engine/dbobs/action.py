@@ -65,7 +65,7 @@ class Action(SQLTable):
 	def calculate_hash(handler, behavior):
 		behavior = behavior.replace(" ", '')
 		hashable = f"{handler}:{behavior}"
-		return hashlib.sha1(hashable.encode()).hexdigest()
+		return hashlib.sha1(hashable.encode(), usedforsecurity=False    ).hexdigest()
 
 
 ActionOb = Action()

@@ -14,7 +14,7 @@ class EmailList(SQLTable):
 
 	@classmethod
 	def add(cls, dbmgr, listkey, email_addy):
-		sql = f"INSERT INTO {dbmgr.class_ftn(cls)} ([listkey], [future], [email_addy]) VALUES (?, ?, ?)"
+		sql = f"INSERT INTO {dbmgr.class_ftn(cls)} ([listkey], [future], [email_addy]) VALUES (?, ?, ?)" # nosec: B608
 		try:
 			dbmgr.execute(sql, [listkey, 0, email_addy])
 		except thaumex.IntegrityError:
@@ -22,7 +22,8 @@ class EmailList(SQLTable):
 
 	@classmethod
 	def rm(cls, dbmgr, listkey, email):
-		sql = f"DELETE FROM {dbmgr.class_ftn(cls)} WHERE [listkey]=? AND [email_addy]=?"
+		# nosec: B608
+		sql = f"DELETE FROM {dbmgr.class_ftn(cls)} WHERE [listkey]=? AND [email_addy]=?" # nosec: B608
 		dbmgr.execute(sql, [listkey, email])
 
 	@classmethod
