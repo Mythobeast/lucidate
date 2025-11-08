@@ -2,7 +2,7 @@ import json
 
 from lucidate.engine.actions.addtolist import AddToList
 from lucidate.engine.actions.moveaction import MoveAction
-from lucidate.engine.conditions.from_in_list import SenderInList
+from lucidate.engine.conditions.senderinlist import SenderInList
 from lucidate.engine.conditions.logic import Always
 from lucidate.engine.dbobs.action import get_noop, Action
 from lucidate.engine.dbobs.actionlink import ActionLink
@@ -161,7 +161,7 @@ def confirm_move_from_inbox(context, inbox, target, listkey):
 	sender_in_list.v['folder_fqn'] = 'INBOX'
 	sender_in_list.v['rule_id'] = moverule.v_seqid
 	sender_in_list.v['lineage'] = "0"
-	sender_in_list.v['handler'] = "lucidate.engine.conditions.from_in_list.SenderInList"
+	sender_in_list.v['handler'] = "lucidate.engine.conditions.senderinlist.SenderInList"
 	sender_in_list.v['description'] = "Sender in " + listkey
 	sender_in_list.v['behavior'] = '{"listkey":"' + listkey + '"}'
 	sender_in_list.establish_seqid(context.dbmgr)

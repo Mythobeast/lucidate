@@ -42,16 +42,26 @@ class Action(SQLTable):
 	def __init__(self, ts=None, v=None):
 		super(Action, self).__init__(ts, v)
 		self.context = None
+		self.actor = None
 
 	def instantiate(self, context):
-		parts = self.v_handler.split('.')
-		classname = parts.pop()
-		module = importlib.import_module('.'.join(parts))
-		actorclass = module.__getattribute__(classname)
-		return actorclass(context, self.v_behavior)
+		if self.actor is None:
+			parts = self.v_handler.split('.')
+			classname = parts.pop()
+			module = importlib.import_module('.'.join(parts))
+			actorclass = module.__getattribute__(classname)
+			self.actor = actorclass(context, self.v_behavior)
+		return self.actor
 
 	def enact(self, email):
 		return self.actor.enact(email)
+
+	@staticmethod
+	def calculate_hash(handler, behavior):
+		behavior_sub = behavior.replace(' ', '')
+		hashable = f"{handler}:{behavior_sub}"
+		return hashlib.sha1(hashable.encode(), usedforsecurity=False).hexdigest()
+
 
 	@staticmethod
 	def find(dbmgr, handler, behavior):
@@ -60,12 +70,6 @@ class Action(SQLTable):
 		if len(response) == 0:
 			return None
 		return response[0]
-
-	@staticmethod
-	def calculate_hash(handler, behavior):
-		behavior = behavior.replace(" ", '')
-		hashable = f"{handler}:{behavior}"
-		return hashlib.sha1(hashable.encode(), usedforsecurity=False    ).hexdigest()
 
 
 ActionOb = Action()

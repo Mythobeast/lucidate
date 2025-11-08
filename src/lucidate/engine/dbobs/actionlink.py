@@ -18,7 +18,7 @@ class ActionLink(SQLTable):
 	def __init__(self, ts=None, v=None ):
 		super(ActionLink, self).__init__(ts, v)
 		self.action = None
-		self.action_row = None
+		self.action_controller = None
 
 	def __call__(self, *args, **kwargs):
 		return self.action.enact(*args, **kwargs)
@@ -28,8 +28,8 @@ class ActionLink(SQLTable):
 		if result is None or len(result) == 0:
 			raise ValueError(f"Database corruption! Action with hash {self.v_action_hash} not found.")
 		result = result[0]
-		self.action_row = Action(v=result.v)
-		self.action = self.action_row.instantiate(context)
+		self.action_controller = Action(v=result.v)
+		self.action = self.action_controller.instantiate(context)
 
 
 

@@ -1,6 +1,10 @@
+import hashlib
+
 from lucidate.engine.dbobs.actionlink import ActionLink
-from lucidate.engine.dbobs.condition import Condition
+from lucidate.engine.dbobs.condition import Condition, ConditionWrapperOb
 from thaumic import SQLTable, SQLField
+
+
 
 class AbstractRule(SQLTable):
 	TABLENAME = 'rule'
@@ -23,6 +27,10 @@ class AbstractRule(SQLTable):
 		self.onsuccess = []
 		self.onfail = []
 		self.terminate = False
+		self.hash = None
+
+	def __str__(self):
+		return f"Rule({self.v})"
 
 	def validate_rule(self):
 		if self.condition is None:
@@ -33,9 +41,17 @@ class AbstractRule(SQLTable):
 			raise ValueError(f"{self.v_folder_fqn} rule {self.v_name} has no fail actions")
 
 	def load(self, context):
+
+		# noinspection PyBroadException
+		try:
+			# if the rule is already loaded, just return
+			self.validate_rule()
+			return
+		except:
+			pass
 		self.context = context
 		context.logger.debug(f"Initializing rule {self.v_name}")
-		conditions = Condition().select_objects(context.dbmgr, sqlwhere=f'seqid=?',
+		conditions = ConditionWrapperOb.select_objects(context.dbmgr, sqlwhere=f'seqid=?',
 		                                        params = [self.v_head_condition])
 		if len(conditions) == 0:
 			context.logger.error(f"Rule {self.v_name} has no conditions!")
@@ -72,6 +88,28 @@ class AbstractRule(SQLTable):
 			action.load(context)
 		for action in self.onfail:
 			action.load(context)
+
+	def calculate_hash(self, context):
+		if self.hash is not None:
+			return self.hash
+		self.load(context)
+		conditionhash = self.condition.calculate_hash(context)
+		hashlist = []
+		for action in self.onsuccess:
+			hashlist.append(action.v_action_hash)
+		hashliststr = ':'.join(hashlist)
+		successhashable = f"success:{hashliststr}"
+		successhash = hashlib.sha1(successhashable.encode(), usedforsecurity=False).hexdigest()
+		hashlist = []
+		for action in self.onfail:
+			hashlist.append(action.v_action_hash)
+		hashliststr = ':'.join(hashlist)
+		failhashable = f"failure:{hashliststr}"
+		failhash = hashlib.sha1(failhashable.encode(), usedforsecurity=False).hexdigest()
+		classname = self.__class__.__name__
+		allhashable = f"{classname}:{self.v_folder_fqn}:{conditionhash}:{successhash}:{failhash}"
+		self.hash = hashlib.sha1(allhashable.encode(), usedforsecurity=False).hexdigest()
+		return self.hash
 
 	def process(self, email):
 		if self.condition(email):

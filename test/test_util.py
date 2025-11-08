@@ -1,12 +1,24 @@
 import unittest
+from datetime import datetime
 
+import pytz
+from lucidate.engine.cleanup_db import remove_unused_actions
+from lucidate.engine.dbobs.action import get_noop, Action
 
-from engine.cleanup_db import remove_unused_actions
-from engine.dbobs.action import get_noop, Action
+from lucidate.engine.util import interpret_datetime
 from test_context import get_config
 
 
 class TestUtil(unittest.TestCase):
+	def test_interpret_duration(self):
+		test_values = [ '1 year', '2 months', '3 days',
+		                '2 hours', '10 minutes', '60 seconds']
+		return_values = [2 * 86400 * 365, 2 * 86400 * 30, 3 * 86400,2 * 3600, 600, 60]
+		for itr in range(len(test_values)):
+			self.assertEqual(interpret_datetime(test_values[itr]), return_values[itr])
+
+
+
 	def test_remove_unused_actions(self):
 		context = get_config()
 		noop = get_noop(context)
@@ -31,4 +43,14 @@ class TestUtil(unittest.TestCase):
 
 		test_noop = Action.find(context.dbmgr, "lucidate.engine.actions.logic.NoOp", "{}")
 		self.assertIsNotNone(test_noop)
+
+
+	def test_interpret_datetime(self):
+
+		example = "Fri, 19 Sep 2025 19:40:05 +0000"
+		compareto = datetime(year=2025, month=9, day=19, hour=19, minute=40, second=5, tzinfo=pytz.utc)
+		result = interpret_datetime(example)
+		self.assertEqual(result, compareto)
+
+
 

@@ -16,6 +16,7 @@ def investigate(context):
 				context.logger.debug(f"Scanning {folder.v_fqn}")
 				folder.scan_messages()
 
+
 def main():
 	context = Context(sys.argv[-1])
 	context.initialize()
@@ -23,10 +24,6 @@ def main():
 	context.run_rules()
 
 if __name__ == '__main__':
-	sys.argv.append('/Users/robertrapplean/workspace/lucidate/lucid.cfg')
+	sys.argv.append('/Users/robertrapplean/etc/lucid.cfg')
 	main()
 
-	# open email client
-	# for every node with a folder
-	# 	for every email in those folders
-	# 		process email

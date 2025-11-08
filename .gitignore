@@ -4,3 +4,5 @@ database/logs/
 databases/
 logs/
 database/
+__pycache__/
+.DS_Store

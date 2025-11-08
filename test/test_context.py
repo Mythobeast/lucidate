@@ -1,8 +1,6 @@
 import unittest
 
-from pyhocon import ConfigFactory
-
-from engine.context import Context
+from lucidate.context import Context
 
 CFG = None
 
